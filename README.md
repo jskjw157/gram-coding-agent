@@ -53,7 +53,7 @@ ChatGPT / MCP 클라이언트의 코드 수정·검증·PR 게시 요청을 **�
 
 ### 새 Windows 11 PC에서 시작하기
 
-1. WSL2 Linux 터미널에서 Git, Node.js 24, `pnpm@10.34.5`를 준비한 뒤 아래 명령으로 소스를 받습니다. 이후 빌드와 Agent 실행 명령은 이 디렉터리에서 실행합니다.
+1. WSL2 Linux 터미널에서 Git, 개발용 Node.js 24, `pnpm@10.34.5`를 준비합니다. SQLite 모듈을 컴파일하므로 Python 3, `make`, C++ 컴파일러도 필요합니다. 다음 명령으로 소스를 받아 빌드합니다.
 
    ```bash
    git clone --branch main https://github.com/jskjw157/gram-coding-agent.git

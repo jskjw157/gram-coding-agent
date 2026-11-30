@@ -7,7 +7,7 @@ if [[ $# -eq 1 ]]; then prepare_only=true; fi
 repo=$(cd -- "$(dirname -- "$0")/.." && pwd -P)
 fixture=$(mktemp -d /tmp/gram-db-fixture.XXXXXXXX)
 run_id=$(basename -- "$fixture" | cut -d. -f2)
-trap 'echo "Database fixture failed; private evidence retained at $fixture" >&2' ERR
+trap 'echo "Database fixture failed at script line $LINENO; private evidence retained at $fixture" >&2' ERR
 mkdir -m 0755 "$fixture/certs"
 mkdir -m 0700 "$fixture/secrets"
 openssl req -x509 -newkey rsa:2048 -nodes -sha256 -days 2 -subj /CN=GramDisposableDatabaseFixtureCA -keyout "$fixture/ca-key.pem" -out "$fixture/certs/ca.pem" >"$fixture/tls.log" 2>&1
@@ -59,7 +59,8 @@ for engine in mysql mariadb; do
   client=mysql; [[ $engine != mariadb ]] || client=mariadb
   ready=false
   for ((attempt=0;attempt<180;attempt++)); do
-    if docker exec --env-file "$fixture/$engine-client.env" "$id" "$client" -uroot --protocol=socket --batch --skip-column-names -e 'SELECT 1' >"$fixture/$engine-ready.log" 2>&1; then ready=true; break; fi
+    # The temporary init server can answer socket queries before it shuts down.
+    if docker exec --env-file "$fixture/$engine-client.env" "$id" "$client" -uroot --protocol=socket --batch --skip-column-names -e 'SELECT @@GLOBAL.skip_networking = 0' >"$fixture/$engine-ready.log" 2>&1 && grep -qx '1' "$fixture/$engine-ready.log"; then ready=true; break; fi
     [[ $(docker inspect --format '{{.State.Running}}' "$id") == true ]] || break
     sleep 1
   done
