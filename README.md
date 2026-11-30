@@ -51,6 +51,19 @@ ChatGPT / MCP 클라이언트의 코드 수정·검증·PR 게시 요청을 **�
 
 ## 사용 방법
 
+### 새 Windows 11 PC에서 시작하기
+
+1. WSL2 Linux 터미널에서 Git, Node.js 24, `pnpm@10.34.5`를 준비한 뒤 아래 명령으로 소스를 받습니다. 이후 빌드와 Agent 실행 명령은 이 디렉터리에서 실행합니다.
+
+   ```bash
+   git clone --branch main https://github.com/jskjw157/gram-coding-agent.git
+   cd gram-coding-agent
+   ```
+
+2. 아래 사전 준비 절차로 **새 PC 전용** 상태 디렉터리와 인증 키를 설정합니다. 기존 설치에서는 키 생성 명령을 다시 실행하면 기존 터널 인증 키가 교체됩니다.
+3. Windows 파일·Git 기능은 [Windows 헬퍼 설치](scripts/windows-owner-workspace-install.md)의 `core` 프로필과 [로컬 파일 접근 설정](docs/operations/local-filesystem-mcp.md)을 적용합니다. 외부 ChatGPT 연결은 [터널 설정](docs/operations/tunnel-setup.md) 후 `agent_health`로 확인합니다.
+4. MySQL/MariaDB 조회가 필요하면 [읽기 전용 DB 설정](docs/operations/readonly-database-setup.md)에 따라 접속 대상과 읽기 전용 계정을 그 PC에 등록합니다. `database_connections`로 연결 ID를 확인하고 `database_select`에서 `SELECT 1`로 실제 접속을 검증합니다.
+
 ### 1. 사전 준비 및 시크릿 설정
 
 - **요구 환경**: Node.js `>=24 <25`, `pnpm@10.34.5`
@@ -59,7 +72,7 @@ ChatGPT / MCP 클라이언트의 코드 수정·검증·PR 게시 요청을 **�
 
 ```bash
 # 1) 의존성 설치 및 빌드
-pnpm install
+pnpm install --frozen-lockfile
 pnpm build
 
 # 2) 상태·시크릿 디렉터리 및 MCP 내부 인증 시크릿 준비
